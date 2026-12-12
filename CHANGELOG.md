@@ -7,6 +7,9 @@ section before creating the matching release tag.
 
 ### Fixed
 
+- Limit Prime Video auto-skip to controls inside a video player so unrelated
+  Amazon shopping page buttons are left alone.
+
 - Retry temporary playback failures with bounded backoff and keep tracking
   status unchanged until Trakt accepts the request. Refresh expired tokens
   during matching, playback, and history operations.

@@ -9,7 +9,8 @@ import { createManifest } from '../scripts/manifest';
 let dom: JSDOM;
 afterEach(() => dom?.window.close());
 function fixture(markup: string, service: 'netflix' | 'amazon-prime' | 'hbo-max' = 'netflix', initial: Partial<SkipPreferences> = {}) {
-  dom = new JSDOM(`<video></video>${markup}`, {url: 'https://www.netflix.com/watch/123'});
+  const content = `<video></video>${markup}`;
+  dom = new JSDOM(service === 'amazon-prime' ? `<div id="dv-web-player-1">${content}</div>` : content, {url: 'https://www.netflix.com/watch/123'});
   Object.assign(globalThis, {getComputedStyle: dom.window.getComputedStyle.bind(dom.window)});
   const root = dom.window.document;
   for (const element of root.querySelectorAll<HTMLElement>('button')) {
@@ -74,6 +75,23 @@ test('navigation resets button deduplication for a new episode', () => {
   f.engine.scan(f.root,10000);dom.reconfigure({url:'https://www.netflix.com/watch/456'});
   f.engine.scan(f.root,13000);assert.equal(f.count(),2);
 });
+test('Prime ignores shopping page controls even alongside a player', () => {
+  const f = fixture('<button>Skip intro</button>', 'amazon-prime');
+  dom.reconfigure({url: 'https://www.amazon.com/dp/example'});
+  const player = f.root.querySelector('div')!;
+  const button = f.root.querySelector('button')!;
+  f.root.body.prepend(button);
+  player.replaceWith(...player.childNodes);
+  f.engine.scan(f.root, 10000);
+  assert.equal(f.count(), 0);
+  player.append(f.root.querySelector('video')!);
+  f.root.body.append(player);
+  f.engine.scan(f.root, 12000);
+  assert.equal(f.count(), 0);
+  player.append(button);
+  f.engine.scan(f.root, 14000);
+  assert.equal(f.count(), 1);
+});
 test('Prime shared recap button respects recap preference separately', () => {
   const f = fixture('<button class="atvwebplayersdk-skipelement-button">Skip recap</button>','amazon-prime',{intro:true,recap:false});
   f.engine.scan(f.root,10000);assert.equal(f.count(),0);
@@ -91,6 +109,18 @@ test('HBO intro and next-episode selectors follow their preferences', () => {
 test('Prime next-up recommendations require an identified episode', () => {
   const f = fixture('<button class="nextupcard-button">Watch now</button>','amazon-prime',{credits:true});
   f.engine.scan(f.root,10000);assert.equal(f.count(),0);
+});
+test('Prime credits require the episode label inside the same player', () => {
+  const f = fixture('<button class="nextupcard-button">Next episode</button>', 'amazon-prime', {credits:true});
+  const label = f.root.createElement('span');
+  label.className = 'nextupcard-episode';
+  label.textContent = 'Episode 2';
+  f.root.body.append(label);
+  f.engine.scan(f.root, 10000);
+  assert.equal(f.count(), 0);
+  f.root.querySelector('div')!.append(label);
+  f.engine.scan(f.root, 12000);
+  assert.equal(f.count(), 1);
 });
 test('Max domain maps to HBO Max and resists lookalikes', () => {
   assert.equal(serviceForHost('play.max.com'),'hbo-max');
