@@ -14,7 +14,6 @@ export interface MessageRequests {
 	'open-tab': OpenTabMessage;
 	'get-tab-id': GetTabIdMessage;
 	'validate-trakt-token': ValidateTraktTokenMessage;
-	'finish-login': FinishLoginMessage;
 	login: LoginMessage;
 	logout: LogoutMessage;
 	'set-title': SetTitleMessage;
@@ -37,7 +36,6 @@ export interface ReturnTypes {
 	'open-tab': WebExtTabs.Tab | null;
 	'get-tab-id': number | null;
 	'validate-trakt-token': TraktAuthDetails | null;
-	'finish-login': void;
 	login: TraktAuthDetails;
 	logout: void;
 	'set-title': void;
@@ -69,11 +67,6 @@ export interface GetTabIdMessage {
 
 export interface ValidateTraktTokenMessage {
 	action: 'validate-trakt-token';
-}
-
-export interface FinishLoginMessage {
-	action: 'finish-login';
-	redirectUrl: string;
 }
 
 export interface LoginMessage {

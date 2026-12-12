@@ -11,7 +11,6 @@ const watching = process.argv.includes('--watch');
 const production = !watching && !process.argv.includes('--development');
 const entries = {
   background: 'src/modules/background/background.ts',
-  trakt: 'src/modules/content/trakt/trakt.ts',
   app: 'src/modules/app/index.tsx',
   'auto-skip': 'src/skip/content.ts',
   netflix: 'src/services/netflix/netflix.ts',

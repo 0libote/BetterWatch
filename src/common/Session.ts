@@ -57,14 +57,6 @@ class _Session {
 			}
 		}
 	}
-
-	async finishLogin(): Promise<void> {
-		const redirectUrl = window.location.search;
-		// The background process verifies that the callback state belongs to a pending login.
-		if (new URLSearchParams(redirectUrl).get('code')) {
-			await Messaging.toExtension({ action: 'finish-login', redirectUrl });
-		}
-	}
 }
 
 export const Session = new _Session();

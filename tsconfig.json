@@ -47,9 +47,6 @@
       "@service": [
         "./src/modules/content/service/service"
       ],
-      "@trakt": [
-        "./src/modules/content/trakt/trakt"
-      ],
       "@services": [
         "./src/services/services"
       ],

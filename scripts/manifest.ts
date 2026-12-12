@@ -41,17 +41,14 @@ export function createManifest(version: string) {
     optional_permissions: ['notifications'],
     host_permissions: [
       ...hosts,
-      'https://*.trakt.tv/*',
+      'https://api.trakt.tv/*',
+      'https://auth.trakt.tv/*',
       'https://*.themoviedb.org/*',
       'https://*.uts.rafaelgomes.xyz/*',
     ],
     optional_host_permissions: ['https://api.rollbar.com/*'],
     content_scripts: [
       { matches: hosts, js: ['auto-skip.js'], run_at: 'document_idle' },
-      {
-        matches: ['https://*.trakt.tv/apps*', 'https://app.trakt.tv/*'],
-        js: ['trakt.js'],
-      },
     ],
     default_locale: 'en',
     ...(process.env.CHROME_EXTENSION_KEY

@@ -50,8 +50,6 @@ Messaging.addHandlers({
 
 	'validate-trakt-token': () => TraktAuth.validateToken(),
 
-	'finish-login': (message) => TraktAuth.finishManualAuth(message.redirectUrl),
-
 	login: () => TraktAuth.authorize(),
 
 	logout: () => TraktAuth.revokeToken(),
