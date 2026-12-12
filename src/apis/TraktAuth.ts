@@ -3,15 +3,8 @@ import { TraktApi } from '@apis/TraktApi';
 import { Messaging } from '@common/Messaging';
 import { RequestError } from '@common/RequestError';
 import { Shared } from '@common/Shared';
-import { Tabs } from '@common/Tabs';
 import { Utils } from '@common/Utils';
 import browser from 'webextension-polyfill';
-
-export type TraktManualAuth = {
-	callback?: PromiseResolve<TraktAuthDetails>;
-	state?: string;
-	tabId?: number | undefined;
-};
 
 export type TraktAuthDetails = {
 	access_token: string;
@@ -23,20 +16,7 @@ export type TraktAuthDetails = {
 };
 
 class _TraktAuth extends TraktApi {
-	isIdentityAvailable: boolean;
-	manualAuth: TraktManualAuth;
 	private refreshPromise: Promise<TraktAuthDetails> | null = null;
-
-	constructor() {
-		super();
-
-		this.isIdentityAvailable = !!browser.identity;
-		this.manualAuth = {};
-	}
-
-	requiresCookies(): boolean {
-		return Shared.browser === 'firefox' ? !!Shared.storage.options.grantCookies : false;
-	}
 
 	getAuthorizeUrl(state: string): string {
 		return `${this.AUTHORIZE_URL}?response_type=code&client_id=${
@@ -45,9 +25,7 @@ class _TraktAuth extends TraktApi {
 	}
 
 	getRedirectUrl(): string {
-		return this.isIdentityAvailable && !this.requiresCookies()
-			? browser.identity.getRedirectURL()
-			: this.REDIRECT_URL;
+		return browser.identity.getRedirectURL();
 	}
 
 	getCode(redirectUrl: string): string {
@@ -95,33 +73,6 @@ class _TraktAuth extends TraktApi {
 		return this.getToken(redirectUrl);
 	}
 
-	async startManualAuth(callback: PromiseResolve<TraktAuthDetails>): Promise<void> {
-		const state = this.createState();
-		this.manualAuth = { callback, state };
-		const tab = await Tabs.open(this.getAuthorizeUrl(state));
-		// A newer login can replace manualAuth while the tab is opening; do not attach a stale tab.
-		if (tab && this.manualAuth.state === state) {
-			this.manualAuth.tabId = tab.id;
-		}
-	}
-
-	async finishManualAuth(redirectUrl: string): Promise<void> {
-		const { callback, state, tabId } = this.manualAuth;
-		// trakt.js also runs on app.trakt.tv, whose own login callbacks can contain a code.
-		// Only exchange it when it belongs to the pending extension login.
-		if (!callback || this.getState(redirectUrl) !== state) {
-			return;
-		}
-		// Consume the state before async work so a duplicate callback cannot reuse it.
-		this.manualAuth = {};
-
-		if (typeof tabId !== 'undefined') {
-			await browser.tabs.remove(tabId);
-		}
-		const auth = await this.getToken(redirectUrl);
-		callback(auth);
-	}
-
 	getToken(redirectUrl: string): Promise<TraktAuthDetails> {
 		return this.requestToken({
 			code: this.getCode(redirectUrl),
@@ -166,17 +117,13 @@ class _TraktAuth extends TraktApi {
 	}
 
 	async revokeToken(): Promise<void> {
-		await loadTraktCredentials();
-		const values = await Shared.storage.get('auth');
 		await this.activate();
+		const values = await Shared.storage.get('auth');
+		if (!values.auth?.access_token) return;
 		await this.requests.send({
 			url: this.REVOKE_TOKEN_URL,
 			method: 'POST',
-			body: {
-				access_token: values.auth?.access_token,
-				client_id: Shared.clientId,
-				client_secret: Shared.clientSecret,
-			},
+			body: { token: values.auth.access_token, client_id: Shared.clientId },
 		});
 		await Shared.storage.remove('auth', true);
 	}

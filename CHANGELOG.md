@@ -10,6 +10,8 @@ section before creating the matching release tag.
 - Limit Prime Video auto-skip to controls inside a video player so unrelated
   Amazon shopping page buttons are left alone.
 
+- Use Trakt’s current sign-in and token endpoints and send the correct token
+  when disconnecting. BetterWatch no longer injects a script into Trakt pages.
 - Retry temporary playback failures with bounded backoff and keep tracking
   status unchanged until Trakt accepts the request. Refresh expired tokens
   during matching, playback, and history operations.

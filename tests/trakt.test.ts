@@ -12,7 +12,6 @@ const fakeBrowser = {
   runtime: {id:'test', getURL: () => 'chrome-extension://test/', getManifest: () => ({manifest_version:3})},
   identity: {getRedirectURL: () => 'https://test.chromiumapp.org/', launchWebAuthFlow: async (_options: any) => ''},
   storage: {local: area(local),sync: area(synced),session: area({})},
-  tabs: {remove: async (_id: number) => {}},
 };
 Object.assign(globalThis,{chrome: {runtime: {id:'test'}},browser:fakeBrowser});
 const {Shared} = require('../src/common/Shared') as typeof import('../src/common/Shared');
@@ -80,7 +79,6 @@ test('canceling Chrome sign-in fails promptly and the next attempt still works',
   fakeBrowser.identity.launchWebAuthFlow = async () => {throw new Error('canceled');};
   try {
     await assert.rejects(TraktAuth.startIdentityAuth(),/canceled/);
-    assert.equal(TraktAuth.isIdentityAvailable,true);
     fakeBrowser.identity.launchWebAuthFlow = async ({url}) => `https://test.chromiumapp.org/?code=ok&state=${new URL(url).searchParams.get('state')}`;
     assert.equal((await TraktAuth.startIdentityAuth()).access_token,'new-token');
   } finally {TraktAuth.getToken = original;}
@@ -128,4 +126,27 @@ test('turning off Chrome Trakt tracking does not revoke streaming access require
   await BrowserStorage.saveOptions({services:{netflix:{scrobble:false}}});
   assert.equal(local.options.services.netflix.scrobble,false);
   assert.equal(local.options.services.netflix.sync,true);
+});
+
+test('Trakt uses the auth host and revokes the current token before clearing local login', async () => {
+  const {Requests} = require('../src/common/Requests') as typeof import('../src/common/Requests');
+  const original = Requests.send;
+  const calls: import('../src/common/Requests').RequestDetails[] = [];
+  local.auth = auth;
+  Requests.send = async function (this: typeof Requests, request) {
+    assert.equal(this.withHeaders['trakt-api-key'], 'local-client');
+    assert.equal(this.withHeaders['trakt-api-version'], '2');
+    calls.push(request);
+    assert.equal(local.auth.access_token, auth.access_token);
+    return '';
+  };
+  try {
+    await TraktAuth.revokeToken();
+    assert.equal(calls[0].url, 'https://auth.trakt.tv/oauth/revoke');
+    assert.deepEqual(calls[0].body, {token: auth.access_token, client_id: 'local-client'});
+    assert.equal(local.auth, undefined);
+    assert.equal(TraktAuth.AUTHORIZE_URL, 'https://auth.trakt.tv/oauth/authorize');
+    assert.equal(TraktAuth.REQUEST_TOKEN_URL, 'https://auth.trakt.tv/oauth/token');
+    assert.equal(TraktAuth.SYNC_URL, 'https://api.trakt.tv/sync/history');
+  } finally {Requests.send = original;}
 });

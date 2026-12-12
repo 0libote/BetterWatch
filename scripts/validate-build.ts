@@ -71,7 +71,6 @@ export async function validateBuild(root: string, production = true) {
     'background.js',
     'hbo-max.js',
     'netflix.js',
-    'trakt.js',
   ]);
   for (const file of scripts) {
     // Chrome loads the worker and injected content files as classic scripts.
