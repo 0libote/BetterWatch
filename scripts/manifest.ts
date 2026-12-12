@@ -43,7 +43,7 @@ export function createManifest(version: string) {
       ...hosts,
       'https://api.trakt.tv/*',
       'https://auth.trakt.tv/*',
-      'https://*.themoviedb.org/*',
+      ...(process.env.TMDB_API_KEY ? ['https://api.themoviedb.org/*'] : []),
       'https://*.uts.rafaelgomes.xyz/*',
     ],
     optional_host_permissions: ['https://api.rollbar.com/*'],

@@ -62,6 +62,10 @@ class _TmdbApi {
 
 	private config?: TmdbApiConfig | null;
 
+	private get canMatch() {
+		return !!Shared.tmdbApiKey && Shared.storage.options.matchWithTmdb === true;
+	}
+
 	private async activate(): Promise<void> {
 		const cache = await Cache.get('tmdbApiConfigs');
 		const config = cache.get('default');
@@ -165,6 +169,7 @@ class _TmdbApi {
 	 * If all images have already been loaded, returns the same parameter array, otherwise returns a new array for immutability.
 	 */
 	async loadImages(items: ScrobbleItem[]): Promise<ScrobbleItem[]> {
+		if (!Shared.tmdbApiKey || !Shared.storage.options.loadImages) return items;
 		const hasLoadedImages = !items.some((item) => typeof item.trakt?.imageUrl === 'undefined');
 		if (hasLoadedImages) {
 			return items;
@@ -243,6 +248,7 @@ class _TmdbApi {
 		year?: number,
 		serviceId?: string
 	): Promise<TmdbTvSearchResult | null> {
+		if (!this.canMatch) return null;
 		try {
 			const url = `${this.API_URL}/search/tv?api_key=${Shared.tmdbApiKey}&query=${encodeURIComponent(title)}`;
 
@@ -309,6 +315,7 @@ class _TmdbApi {
 		tmdbShowId: number,
 		episodeTitle: string
 	): Promise<{ season: number; episode: number } | null> {
+		if (!this.canMatch) return null;
 		try {
 			// Get all seasons for the show
 			const url = `${this.API_URL}/tv/${tmdbShowId}?api_key=${Shared.tmdbApiKey}`;
@@ -324,6 +331,7 @@ class _TmdbApi {
 
 			// Search through each season's episodes
 			for (const season of show.seasons) {
+				if (!this.canMatch) return null;
 				const seasonUrl = `${this.API_URL}/tv/${tmdbShowId}/season/${season.season_number}?api_key=${Shared.tmdbApiKey}`;
 				const seasonResponse = await Requests.send({
 					url: seasonUrl,

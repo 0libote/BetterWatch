@@ -73,3 +73,32 @@ test('browser cookies stay off for API and lookalike hosts, and Firefox keeps it
     assert.equal(credentials,'omit');
   } finally {globalThis.fetch = originalFetch; Shared.browser = originalBrowser; RequestsManager.abortControllers.clear();}
 });
+
+test('TMDB title searches require explicit matching consent and a configured key', async () => {
+  const {TmdbApi} = require('../src/apis/TmdbApi') as typeof import('../src/apis/TmdbApi');
+  const original = Requests.send;
+  const key = Shared.tmdbApiKey;
+  const options = Shared.storage.options;
+  const calls: string[] = [];
+  Requests.send = async ({url}) => {
+    calls.push(url);
+    return '{"results":[{"id":123}]}';
+  };
+  try {
+    Shared.tmdbApiKey = 'fixture';
+    Shared.storage.options = {...options, loadImages: true, matchWithTmdb: false};
+    assert.equal(await TmdbApi.searchTvShow('Example'), null);
+    assert.equal(await TmdbApi.findEpisodeByTitle(123, 'Pilot'), null);
+    Shared.storage.options.matchWithTmdb = true;
+    Shared.tmdbApiKey = '';
+    assert.equal(await TmdbApi.searchTvShow('Example'), null);
+    assert.deepEqual(calls, []);
+    Shared.tmdbApiKey = 'fixture';
+    assert.equal((await TmdbApi.searchTvShow('Example'))?.id, 123);
+    assert.equal(calls.length, 1);
+  } finally {
+    Requests.send = original;
+    Shared.storage.options = options;
+    Shared.tmdbApiKey = key;
+  }
+});
