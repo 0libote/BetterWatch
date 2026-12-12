@@ -145,9 +145,11 @@ you select items and sync them in the history screen.
 - Ad blocking, forced seeking through ads, playback speed, ratings overlays,
   profile selection, and cosmetic page modifications are outside this first
   version. There is no Firefox, mobile, Disney+, or Crunchyroll build.
-- Optional community match suggestions, TMDB images, error reporting, and
-  notifications default off. The inherited settings can opt into them;
-  TMDB images and Rollbar need their optional build-time keys.
+- Community suggestions, TMDB matching, artwork, error reporting and
+  notifications default off. Builds with a TMDB key offer two independent
+  choices in Settings. Matching can send show titles to TMDB when Trakt
+  cannot match them. Artwork can send title IDs and episode numbers to
+  the upstream image service and TMDB. Rollbar requires its own build key.
 
 ## Develop and verify
 

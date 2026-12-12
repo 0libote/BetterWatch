@@ -9,6 +9,8 @@ section before creating the matching release tag.
 
 - Limit Prime Video auto-skip to controls inside a video player so unrelated
   Amazon shopping page buttons are left alone.
+- Ask before using TMDB to match shows. Artwork preferences remain separate,
+  and builds without a TMDB key no longer request access to its API.
 
 - Use Trakt’s current sign-in and token endpoints and send the correct token
   when disconnecting. BetterWatch no longer injects a script into Trakt pages.

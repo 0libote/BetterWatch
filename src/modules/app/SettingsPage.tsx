@@ -213,11 +213,20 @@ export function SettingsPage() {
             void saveOptions({ sendReceiveSuggestions: value })
           }
         />
+        {process.env.TMDB_API_KEY && (
+          <Preference
+            title="Use TMDB for matching"
+            description="Send show titles to TMDB when Trakt cannot find a match."
+            checked={options.matchWithTmdb}
+            disabled={saving}
+            onChange={(value) => void saveOptions({ matchWithTmdb: value })}
+          />
+        )}
         <Preference
           title="Load title artwork"
           description={
             process.env.TMDB_API_KEY
-              ? "Use TMDB to display artwork while reviewing matches."
+              ? "Share title IDs and episode numbers with the upstream image service and TMDB to load artwork."
               : "Requires a TMDB API key in your extension build."
           }
           checked={options.loadImages}

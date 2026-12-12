@@ -118,6 +118,7 @@ export interface ScrobblingDetails {
 
 export type StorageValuesOptionsV4 = StorageValuesOptionsV3 & {
 	loadImages: boolean;
+	matchWithTmdb: boolean;
 };
 
 export type StorageValuesOptionsV3 = Omit<StorageValuesOptionsV2, 'streamingServices'> & {
@@ -864,6 +865,12 @@ class _BrowserStorage {
 			sendReceiveSuggestions: {
 				type: 'switch',
 				id: 'sendReceiveSuggestions',
+				value: false,
+				doShow: true,
+			},
+			matchWithTmdb: {
+				type: 'switch',
+				id: 'matchWithTmdb',
 				value: false,
 				doShow: true,
 			},
