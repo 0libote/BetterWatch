@@ -25,12 +25,12 @@
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/system": "^9.6.0",
-    "@mui/x-date-pickers": "^9.19.0",
+    "@mui/x-date-pickers": "^9.20.0",
     "date-fns": "^4.1.0",
     "deepmerge": "^4.3.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.18.7",
+    "react-router-dom": "^7.18.8",
     "react-window": "^2.5.6",
     "rollbar": "^4.2.1",
     "type-fest": "^6.0.3",
@@ -38,20 +38,20 @@
   },
   "devDependencies": {
     "@types/archiver": "^8.0.0",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/jsdom": "^30.0.0",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.0",
     "@types/webextension-polyfill": "^0.12.6",
     "archiver": "^8.0.0",
     "fflate": "^0.8.4",
-    "jsdom": "^31.0.1",
-    "typescript": "^7.0.2"
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2"
   },
   "license": "GPL-3.0-or-later",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "bun": ">=1.4.5"
+    "bun": ">=1.5.0"
   },
   "repository": {
     "type": "git",
